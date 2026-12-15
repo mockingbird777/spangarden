@@ -2,27 +2,29 @@
 
 # 🌱 SpanGarden
 
-### Grow raw agent traces into answers you can act on.
-
-**A local-first CLI for critical paths, a high-confidence Recovery Ledger, retry loops, model/tool usage, tokens, latency, and opt-in cost estimates.**
-
 [![CI](https://github.com/mockingbird777/spangarden/actions/workflows/ci.yml/badge.svg)](https://github.com/mockingbird777/spangarden/actions/workflows/ci.yml)
 [![Pages](https://github.com/mockingbird777/spangarden/actions/workflows/pages.yml/badge.svg)](https://mockingbird777.github.io/spangarden/)
 [![Node 20+](https://img.shields.io/badge/Node.js-20%2B-5fa04e)](https://nodejs.org/)
 [![MIT](https://img.shields.io/badge/license-MIT-82f6b3)](LICENSE)
 [![zero runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-72d8ee)](package.json)
 
-[**Explore the live report →**](https://mockingbird777.github.io/spangarden/) · [Quick start](#quick-start) · [Input adapters](#input-adapters) · [Privacy](#privacy-by-default)
+**Did that tool call recover, and how long did it take?**
+
+[**Trace the retries ↗**](https://mockingbird777.github.io/spangarden/) · [中文快速上手](README.zh-CN.md) · [Roadmap](https://github.com/mockingbird777/spangarden/issues/3) · [Input adapters](#input-adapters) · [Privacy](#privacy-by-default)
 
 </div>
 
----
+Read a trace export to see which tool retried, how long recovery took and where the agent spent its tokens. SpanGarden runs locally on exported OpenTelemetry traces and other supported formats.
 
-![SpanGarden — turn agent traces into answers](assets/social-preview.svg)
+## Quick start
 
-**SpanGarden answers the questions raw traces leave open: where did the run stall, which failed attempts were verifiably recovered, what did that recovery consume, and what can you safely share?**
+Run the bundled trace with Node.js 20+, npm and Git.
 
-Agent traces are rich and awkward: nested spans, vendor-shaped attributes, retries that look like normal calls, and token numbers without context. SpanGarden turns those exports into one reproducible report on your machine—no collector, database, Docker image, account, or cloud upload.
+```bash
+npx --yes github:mockingbird777/spangarden#v0.2.0 --demo
+```
+
+The weather tool fails twice and succeeds on its third call. The Recovery Ledger links the attempts and reports **680 ms** from the end of the first failure to recovery. The full run takes 2.85 s. Parent and child spans can overlap, so adding their durations can exceed wall time.
 
 ```text
   SPANGARDEN  SpanGarden agent trace report
@@ -51,31 +53,13 @@ Agent traces are rich and awkward: nested spans, vendor-shaped attributes, retri
   repeated siblings  tool:weather  [weather-1 → weather-2 → weather-3]
 ```
 
-## Why SpanGarden
-
-| Question | Signal |
-|---|---|
-| Where did the run spend time? | Per-trace trees, wall time, p50/p95, and longest root-to-leaf critical path |
-| Which failures actually recovered? | A conservative Recovery Ledger that requires matching trace, parent, operation identity, and non-overlapping chronology |
-| Is the agent stuck? | Recursive-path and repeated-sibling loop signals plus retry candidates |
-| Which tools and models dominate? | Deterministic call, error, latency, and token rollups |
-| What might this run cost? | Estimates from **your local pricing JSON only**—never stale bundled prices |
-| Can I share the report? | Sensitive-key and credential-pattern redaction is on by default; HTML embeds encoded data |
-| Will this become infrastructure? | No daemon, no network calls, and zero runtime dependencies |
-
-## Quick start
-
-Get the result above from a built-in synthetic OpenTelemetry trace—no trace file, backend, or API key required:
-
-```bash
-npx --yes github:mockingbird777/spangarden --demo
-```
+### Save a report
 
 Turn the same demo into a portable interactive report, or analyze your own export:
 
 ```bash
-npx --yes github:mockingbird777/spangarden --demo --format html --output spangarden-report.html
-npx --yes github:mockingbird777/spangarden ./trace.json --format html --output report.html
+npx --yes github:mockingbird777/spangarden#v0.2.0 --demo --format html --output spangarden-report.html
+npx --yes github:mockingbird777/spangarden#v0.2.0 ./trace.json --format html --output report.html
 ```
 
 Both commands run with Node.js 20+. Open the generated HTML file directly in a browser; it contains the report, styles, and interaction code in one file and loads no remote assets.
@@ -102,6 +86,18 @@ cat run.jsonl | spangarden - --format json
 ```
 
 The HTML report is one portable file with search, kind filters, critical-path highlighting, a Recovery Ledger, usage tables, and loop evidence. It loads no remote assets.
+
+## Why SpanGarden
+
+| Question | Signal |
+|---|---|
+| Where did the run spend time? | Per-trace trees, wall time, p50/p95, and longest root-to-leaf critical path |
+| Which failures actually recovered? | A conservative Recovery Ledger that requires matching trace, parent, operation identity, and non-overlapping chronology |
+| Is the agent stuck? | Recursive-path and repeated-sibling loop signals plus retry candidates |
+| Which tools and models dominate? | Deterministic call, error, latency, and token rollups |
+| What might this run cost? | Estimates from **your local pricing JSON only**—never stale bundled prices |
+| Can I share the report? | Sensitive-key and credential-pattern redaction is on by default; HTML embeds encoded data |
+| Will this become infrastructure? | No daemon, no network calls, and zero runtime dependencies |
 
 ## Where it fits
 
@@ -214,7 +210,7 @@ Timestamp support includes ISO strings, millisecond numbers, and OpenTelemetry U
 The packed ESM entry point exposes the same adapter, analysis, formatting, input, pricing, and redaction primitives used by the CLI:
 
 ```bash
-npm install github:mockingbird777/spangarden
+npm install github:mockingbird777/spangarden#v0.2.0
 ```
 
 ```js
